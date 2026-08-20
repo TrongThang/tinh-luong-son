@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tính lượng sơn</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#e6ece9,#eef3f1);
+  margin:0;
+  padding:20px;
+}
+
+.card{
+  max-width:900px;
+  margin:auto;
+  background:#fff;
+  border-radius:24px;
+  padding:25px;
+  box-shadow:0 12px 30px rgba(0,0,0,0.06);
+}
+
+h2{margin-bottom:20px}
+
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+
+input,select,button{
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-family:'Poppins';
+}
+
+button{
+  background:#3a7f78;
+  color:#fff;
+  cursor:pointer;
+}
+
+.info{
+  margin-top:10px;
+  font-weight:500;
+}
+
+.result-box{
+  margin-top:15px;
+  padding:15px;
+  border-radius:12px;
+  background:#f6f6f6;
+  line-height:1.6;
+}
+
+.result-box strong{
+  color:#3a7f78;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Tính lượng sơn</h2>
+
+<!-- NỘI THẤT -->
+<div class="info">Sơn nội thất</div>
+
+<div class="row">
+  <input type="number" id="in_dai" placeholder="Chiều dài (m)">
+  <input type="number" id="in_rong" placeholder="Chiều rộng (m)">
+  <input type="number" id="in_cao" placeholder="Chiều cao (m)">
+  <input type="number" id="in_cua" placeholder="Diện tích cửa (m²)">
+</div>
+
+<div class="row">
+  <label><input type="checkbox" id="in_tran" checked> Có trần</label>
+
+  <select id="in_lop">
+    <option value="1">1 lớp</option>
+    <option value="2" selected>2 lớp</option>
+  </select>
+
+  <select id="in_heso">
+    <option value="1.05">Tường đẹp</option>
+    <option value="1.1" selected>Bình thường</option>
+    <option value="1.2">Tường thô</option>
+  </select>
+
+  <button onclick="tinhNoiThat()">Tính</button>
+</div>
+
+<div id="kq_noithat" class="result-box"></div>
+
+<!-- NGOẠI THẤT -->
+<div class="info" style="margin-top:25px">Sơn ngoại thất</div>
+
+<div class="row">
+  <input type="number" id="out_dai" placeholder="Chiều dài (m)">
+  <input type="number" id="out_rong" placeholder="Chiều rộng (m)">
+  <input type="number" id="out_cao" placeholder="Chiều cao (m)">
+  <input type="number" id="out_cua" placeholder="Diện tích cửa (m²)">
+</div>
+
+<div class="row">
+  <select id="out_lop">
+    <option value="1">1 lớp</option>
+    <option value="2" selected>2 lớp</option>
+  </select>
+
+  <select id="out_heso">
+    <option value="1.1" selected>Bình thường</option>
+    <option value="1.2">Ngoại thất thường</option>
+    <option value="1.25">Ngoại thất thô</option>
+  </select>
+
+  <button onclick="tinhNgoaiThat()">Tính</button>
+</div>
+
+<div id="kq_ngoaithat" class="result-box"></div>
+
+</div>
+
+<script>
+
+// ===== TÍNH THÙNG =====
+function tinhThung(lit){
+  let thung18 = Math.floor(lit / 18);
+let du = lit % 18;
+  let thung5 = Math.ceil(du / 5);
+  return {thung18, thung5};
+}
+
+// ===== NỘI THẤT =====
+function tinhNoiThat(){
+
+ let L = +document.getElementById("in_dai").value;
+ let W = +document.getElementById("in_rong").value;
+ let H = +document.getElementById("in_cao").value;
+ let door = +document.getElementById("in_cua").value || 0;
+
+ let coTran = document.getElementById("in_tran").checked;
+ let lop = +document.getElementById("in_lop").value;
+ let heso = +document.getElementById("in_heso").value;
+
+ if(!L || !W || !H){
+   alert("Nhập đầy đủ chiều dài, rộng, cao");
+   return;
+ }
+
+ let wall = (L + W) * 2 * H;
+ let ceiling = coTran ? (L * W) : 0;
+
+ let area = wall + ceiling - door;
+ let s = area * lop * heso;
+
+ let lit = s / 10;
+ let thung = tinhThung(lit);
+
+ document.getElementById("kq_noithat").innerHTML = `
+  <strong>Diện tích sơn:</strong> ${s.toFixed(1)} m²<br>
+  <strong>Lượng sơn:</strong> ${lit.toFixed(1)} L<br><br>
+  <strong>Dulux / Maxilite:</strong><br>
+  ${thung.thung18} thùng 18L<br>
+  ${thung.thung5} thùng 5L
+ `;
+}
+
+// ===== NGOẠI THẤT =====
+function tinhNgoaiThat(){
+
+ let L = +document.getElementById("out_dai").value;
+ let W = +document.getElementById("out_rong").value;
+ let H = +document.getElementById("out_cao").value;
+ let door = +document.getElementById("out_cua").value || 0;
+
+ let lop = +document.getElementById("out_lop").value;
+ let heso = +document.getElementById("out_heso").value;
+
+ if(!L || !W || !H){
+   alert("Nhập đầy đủ thông số");
+   return;
+ }
+
+ let area = (L + W) * 2 * H - door;
+ let s = area * lop * heso;
+
+ let lit = s / 10;
+ let thung = tinhThung(lit);
+
+ document.getElementById("kq_ngoaithat").innerHTML = `
+  <strong>Diện tích sơn:</strong> ${s.toFixed(1)} m²<br>
+  <strong>Lượng sơn:</strong> ${lit.toFixed(1)} L<br><br>
+  <strong>Dulux / Maxilite:</strong><br>
+  ${thung.thung18} thùng 18L<br>
+  ${thung.thung5} thùng 5L
+ `;
+}
+
+</script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"e3c1c9af36de41759418005494a48906","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
